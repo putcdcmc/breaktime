@@ -167,7 +167,7 @@ table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 6px;text-a
       <div class="card">
         <h2 id="camTitle">ถ่ายรูปยืนยัน</h2>
         <ul class="steps">
-          <li><b>1</b><span>ใช้ <u>กล้องหน้า</u> ให้เห็น <b style="all:unset;font-weight:700">ใบหน้าของคุณ</b></span></li>
+          <li><b>1</b><span>ถ่ายสดจากกล้องในหน้านี้ให้เห็น <b style="all:unset;font-weight:700">ใบหน้าของคุณ</b></span></li>
           <li><b>2</b><span>ถือ/ชิดให้เห็น <u>ป้ายจุดสแกน</u> ในภาพ</span></li>
           <li><b>3</b><span>ให้เห็น <u>รหัสประจำวัน</u> ชัดเจน ไม่เบลอ ไม่สะท้อนแสง</span></li>
         </ul>
@@ -178,10 +178,10 @@ table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 6px;text-a
         <img id="camShot" alt="รูปที่ถ่าย" hidden>
         <div class="ph" id="camPh">กำลังเปิดกล้อง...</div>
       </div>
-      <input type="file" id="camFile" accept="image/*" capture="user" hidden>
       <div class="stack" style="margin-top:14px">
         <button class="btn" id="shotBtn" type="button" hidden>ถ่ายรูป</button>
-        <button class="btn" id="openCamBtn" type="button" hidden>เปิดกล้องถ่ายรูป</button>
+        <button class="btn" id="openCamBtn" type="button" hidden>เปิดกล้องอีกครั้ง</button>
+        <button class="btn ghost" id="flipBtn" type="button" hidden>กลับกล้อง (หน้า/หลัง)</button>
         <button class="btn green" id="sendBtn" type="button" hidden>ส่งรูปและบันทึกเวลา</button>
         <button class="btn ghost" id="retakeBtn" type="button" hidden>ถ่ายใหม่</button>
         <button class="btn plain" id="camBack" type="button">ย้อนกลับ</button>
@@ -483,8 +483,8 @@ Staff.init = function () {
   $('#doneBtn').addEventListener('click', Staff.reset);
   $('#camBack').addEventListener('click', function () { Staff.show('s-profile'); });
   $('#shotBtn').addEventListener('click', Staff.capture);
-  $('#openCamBtn').addEventListener('click', function () { $('#camFile').click(); });
-  $('#camFile').addEventListener('change', Staff.onFile);
+  $('#openCamBtn').addEventListener('click', function () { Staff.startCamera(); });
+  $('#flipBtn').addEventListener('click', Staff.flip);
   $('#retakeBtn').addEventListener('click', Staff.retake);
   $('#sendBtn').addEventListener('click', Staff.send);
 };
@@ -535,7 +535,7 @@ Staff.onAct = function () {
   Staff.startCamera();
 };
 
-/* ---- 3) กล้อง: พยายามเปิดกล้องหน้าสด ถ้าไม่ได้ใช้ input capture (บังคับเปิดกล้อง) ---- */
+/* ---- 3) กล้อง: ถ่ายสดจากกล้องในหน้าเว็บเท่านั้น (กลับกล้องหน้า/หลังได้) ไม่มีทางเลือกรูปจากเครื่อง ---- */
 Staff.setCamUi = function (mode) {
   // mode: live | fallback | preview | loading
   $('#camVideo').hidden = (mode !== 'live');
@@ -543,10 +543,17 @@ Staff.setCamUi = function (mode) {
   $('#camPh').hidden = (mode === 'live' || mode === 'preview');
   $('#shotBtn').hidden = (mode !== 'live');
   $('#openCamBtn').hidden = (mode !== 'fallback');
+  $('#flipBtn').hidden = (mode !== 'live');
   $('#sendBtn').hidden = (mode !== 'preview');
   $('#retakeBtn').hidden = (mode !== 'preview');
-  if (mode === 'fallback') $('#camPh').innerHTML = 'แตะปุ่ม "เปิดกล้องถ่ายรูป" ด้านล่าง<br>เพื่อถ่ายรูปด้วยกล้องหน้า';
+  if (mode === 'fallback') $('#camPh').innerHTML = 'เปิดกล้องไม่ได้<br>กรุณากด "อนุญาต" ให้ใช้กล้อง แล้วแตะ "เปิดกล้องอีกครั้ง"<br>(ถ้าเปิดจาก LINE ให้เปิดลิงก์ด้วย Chrome หรือ Safari)';
   if (mode === 'loading') $('#camPh').textContent = 'กำลังเปิดกล้อง...';
+};
+
+Staff.facing = 'user';
+Staff.flip = function () {
+  Staff.facing = (Staff.facing === 'user') ? 'environment' : 'user';
+  Staff.startCamera();
 };
 
 Staff.startCamera = function () {
@@ -555,7 +562,7 @@ Staff.startCamera = function () {
   Staff.setCamUi('loading');
   var md = navigator.mediaDevices;
   if (!md || !md.getUserMedia) { Staff.setCamUi('fallback'); return; }
-  md.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false })
+  md.getUserMedia({ video: { facingMode: { ideal: Staff.facing }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false })
     .then(function (stream) {
       Staff.stream = stream;
       var v = $('#camVideo');
@@ -588,64 +595,6 @@ Staff.capture = function () {
   Staff.stopCamera();
   $('#camShot').src = Staff.shot;
   Staff.setCamUi('preview');
-};
-
-/** อ่านวันเวลาถ่ายจาก EXIF ของ JPEG (DateTimeOriginal) คืน Date หรือ null */
-Staff.exifDate = function (buf) {
-  try {
-    var v = new DataView(buf);
-    if (v.getUint16(0) !== 0xFFD8) return null;
-    var p = 2;
-    while (p + 4 < v.byteLength) {
-      var mk = v.getUint16(p), len = v.getUint16(p + 2);
-      if (mk === 0xFFE1 && v.getUint32(p + 4) === 0x45786966) {
-        var t = p + 10, le = v.getUint16(t) === 0x4949;
-        var g16 = function (o) { return v.getUint16(t + o, le); }, g32 = function (o) { return v.getUint32(t + o, le); };
-        var ascii = function (o, n) { var s = ''; for (var k = 0; k < n; k++) s += String.fromCharCode(v.getUint8(t + o + k)); return s; };
-        var found = null;
-        var scan = function (ifd) {
-          var n = g16(ifd);
-          for (var k = 0; k < n; k++) {
-            var e = ifd + 2 + k * 12, tag = g16(e);
-            if (tag === 0x8769) scan(g32(e + 8));
-            else if (tag === 0x9003 || (tag === 0x0132 && !found)) found = ascii(g32(e + 8), 19);
-          }
-        };
-        scan(g32(4));
-        var m = found && /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(found);
-        return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : null;
-      }
-      p += 2 + len;
-    }
-  } catch (e) {}
-  return null;
-};
-
-Staff.onFile = function () {
-  var f = this.files && this.files[0];
-  this.value = '';
-  if (!f) return;
-  var BAD = 'ถ่ายรูปไม่สำเร็จ กรุณาถ่ายใหม่อีกครั้ง';
-  // กันเลือกรูปเก่าจากคลังภาพ (เช็กฝั่งเครื่อง ไม่ใช่การรับประกันเด็ดขาด — ฝั่งเซิร์ฟเวอร์จะติดธงให้ตรวจเพิ่ม)
-  if (f.lastModified && Math.abs(Date.now() - f.lastModified) > 3 * 60000) { toast(BAD, 'err'); return; }
-  var rd = new FileReader();
-  rd.onload = function () {
-    var ex = Staff.exifDate(rd.result);
-    if (ex && Math.abs(Date.now() - ex.getTime()) > 3 * 60000) { toast(BAD, 'err'); return; }
-    Staff.exif = ex ? 'ok' : 'none';
-    var url = URL.createObjectURL(f), img = new Image();
-    img.onload = function () {
-      Staff.shot = Staff.drawToJpeg(img, img.naturalWidth, img.naturalHeight);
-      Staff.src = 'file';
-      URL.revokeObjectURL(url);
-      $('#camShot').src = Staff.shot;
-      Staff.setCamUi('preview');
-    };
-    img.onerror = function () { URL.revokeObjectURL(url); toast('เปิดรูปไม่ได้ กรุณาถ่ายใหม่', 'err'); };
-    img.src = url;
-  };
-  rd.onerror = function () { toast('เปิดรูปไม่ได้ กรุณาถ่ายใหม่', 'err'); };
-  rd.readAsArrayBuffer(f.slice(0, 262144));
 };
 
 Staff.retake = function () { $('#camMsg').hidden = true; Staff.startCamera(); };
