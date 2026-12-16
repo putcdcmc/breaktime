@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>บันทึกเวลาพัก</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1456c4; --blue-d:#0b3a8c; --blue-l:#e8f0fd; --green:#16a34a; --green-d:#0f7a37; --green-l:#e6f6ec;
+  --ink:#0f1b33; --muted:#5b6b86; --line:#dbe4f3; --bg:#f3f7fd; --card:#fff;
+  --warn:#b45309; --warn-l:#fff4e0; --bad:#c62828; --bad-l:#fde8e8;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Prompt','Noto Sans Thai',Sarabun,system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;min-height:100vh}
+[hidden]{display:none!important}
+#app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+#admin #app,body.wide #app{max-width:980px}
+main{flex:1;padding:0 16px 24px}
+.hero{background:linear-gradient(135deg,var(--blue-d),var(--blue) 60%,#1d7fd1);color:#fff;margin:0 -16px 18px;padding:26px 20px 30px;border-radius:0 0 28px 28px;box-shadow:0 8px 24px rgba(20,86,196,.25)}
+.hero h1{margin:0;font-size:24px;font-weight:700;display:flex;align-items:center;gap:10px}
+.hero p{margin:6px 0 0;opacity:.92;font-size:15px}
+.hero .chip{display:inline-block;margin-top:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px;font-size:14px}
+.hero.small{padding:16px 20px 20px}
+.hero.small h1{font-size:20px}
+.card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:0 2px 14px rgba(15,27,51,.07);border:1px solid var(--line);margin-bottom:14px}
+h2{font-size:19px;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 6px}
+.muted{color:var(--muted);font-size:14px}
+label{display:block;font-weight:600;margin:14px 0 6px;font-size:15px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:0 16px;height:56px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s}
+textarea{height:auto;min-height:90px;padding:12px 16px}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);margin:0}
+.chk{display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:500}
+.pin{letter-spacing:.5em;text-align:center;font-size:24px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:18px;font:inherit;font-size:20px;font-weight:700;color:#fff;background:var(--blue);cursor:pointer;box-shadow:0 6px 16px rgba(20,86,196,.28);transition:transform .08s,opacity .15s;padding:10px 18px;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.green{background:var(--green);box-shadow:0 6px 16px rgba(22,163,74,.3)}
+.btn.ghost{background:#fff;color:var(--blue);border:2px solid var(--blue);box-shadow:none}
+.btn.plain{background:transparent;color:var(--muted);box-shadow:none;min-height:48px;font-size:16px;font-weight:600}
+.btn.danger{background:var(--bad);box-shadow:none}
+.btn.small{min-height:44px;font-size:15px;border-radius:12px;width:auto;padding:8px 16px;box-shadow:none}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.stack>*+*{margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.grid2{grid-template-columns:1fr}}
+.banner{padding:12px 14px;border-radius:14px;font-size:15px;margin-bottom:14px}
+.banner.warn{background:var(--warn-l);color:var(--warn);border:1px solid #f3d6a2}
+.banner.bad{background:var(--bad-l);color:var(--bad);border:1px solid #f4b8b8}
+.banner.ok{background:var(--green-l);color:var(--green-d);border:1px solid #b6e3c6}
+.banner.info{background:var(--blue-l);color:var(--blue-d);border:1px solid #c5d8f7}
+.avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--green));color:#fff;font-size:32px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.center{text-align:center}
+.big{font-size:22px;font-weight:700}
+.status{display:inline-block;padding:6px 14px;border-radius:999px;font-size:15px;font-weight:600}
+.status.work{background:var(--green-l);color:var(--green-d)}
+.status.brk{background:var(--warn-l);color:var(--warn)}
+.steps{margin:10px 0 0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px}
+.steps li b{flex:0 0 26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
+.cam{position:relative;background:#0b1220;border-radius:20px;overflow:hidden;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
+.cam video,.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cam .ph{color:#9fb2d6;text-align:center;padding:20px}
+.check{width:92px;height:92px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;margin:6px auto 12px;box-shadow:0 8px 22px rgba(22,163,74,.35)}
+.timebig{font-size:34px;font-weight:700;color:var(--blue-d);margin:6px 0 0}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{font-weight:600;text-align:right}
+.hist{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.hist:last-child{border-bottom:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin:0 -4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill{display:inline-block;background:var(--green);color:#fff;border-radius:999px;padding:1px 12px;font-size:14px;vertical-align:middle}
+.item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.item.click{cursor:pointer}
+.item.click:active{background:var(--blue-l)}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;margin:2px 4px 0 0;background:var(--blue-l);color:var(--blue-d)}
+.tag.good{background:var(--green-l);color:var(--green-d)}
+.tag.wait{background:var(--warn-l);color:var(--warn)}
+.tag.bad{background:var(--bad-l);color:var(--bad)}
+.tag.gray{background:#eceff5;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px 28px}
+@media(min-width:700px){.modal{align-items:center}.modal .sheet{border-radius:24px}}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photos figure{margin:0}
+.photos img{width:100%;border-radius:12px;background:#e9eef8;min-height:120px;object-fit:cover;aspect-ratio:3/4}
+.photos figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.88);z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:600;color:var(--blue-d);text-align:center;padding:20px}
+.spin{width:54px;height:54px;border:6px solid var(--blue-l);border-top-color:var(--blue);border-radius:50%;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12203c;color:#fff;padding:13px 20px;border-radius:14px;z-index:90;max-width:90%;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast.err{background:var(--bad)}
+.toast.ok{background:var(--green-d)}
+footer{text-align:center;padding:10px 16px 26px;font-size:14px}
+footer a,.link{color:var(--blue);font-weight:600;cursor:pointer;text-decoration:none}
+.codebig{font-size:40px;font-weight:700;letter-spacing:.15em;color:var(--blue-d);text-align:center;padding:10px 0}
+.qrbox{display:flex;justify-content:center;padding:14px}
+.urlbox{word-break:break-all;font-size:13px;background:var(--bg);padding:10px;border-radius:10px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+@media print{.tabs,.hero,footer,.btn,.toast{display:none!important}}
+</style>
+
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== พนักงาน ===================== -->
+  <main id="staff">
+    <div class="hero">
+      <h1>
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        บันทึกเวลาพัก
+      </h1>
+      <p>คลังสินค้า · ออกพัก / กลับเข้าทำงาน</p>
+      <span class="chip" id="stationChip" hidden></span>
+    </div>
+
+    <div class="banner warn" id="setupWarn" hidden>ระบบยังไม่ได้ติดตั้งสมบูรณ์ กรุณาแจ้งแอดมิน</div>
+
+    <!-- 1) กรอกรหัสพนักงาน + PIN -->
+    <section id="s-login">
+      <div class="banner warn" id="noStation" hidden><b>กรุณาสแกน QR Code ที่จุดพัก</b><br>ลิงก์นี้ไม่มีข้อมูลจุดพัก ใช้บันทึกเวลาไม่ได้</div>
+      <form class="card" id="loginForm" autocomplete="off" onsubmit="return false;">
+        <h2>เข้าสู่การบันทึกเวลา</h2>
+        <div class="muted">กรอกรหัสพนักงานและ PIN ทุกครั้งที่บันทึกเวลา</div>
+        <label for="empId">รหัสพนักงาน</label>
+        <input id="empId" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="30" placeholder="เช่น 10234">
+        <label for="pin">PIN 4–6 หลัก</label>
+        <input id="pin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" placeholder="••••">
+        <label class="chk" style="margin-top:12px"><input id="remember" type="checkbox" checked> จำรหัสพนักงานและ PIN ในเครื่องนี้</label>
+        <div class="muted" id="forgetRow" style="margin-top:6px" hidden><a href="#" id="forgetBtn">ลืมรหัสที่จำไว้ในเครื่องนี้</a></div>
+        <div class="banner bad" id="loginErr" style="margin-top:14px" hidden></div>
+        <div style="margin-top:18px"><button class="btn" id="loginBtn" type="submit">ตรวจสอบ</button></div>
+      </form>
+    </section>
+
+    <!-- 2) แสดงชื่อ แผนก และปุ่มตามสถานะ -->
+    <section id="s-profile" hidden>
+      <div class="card center">
+        <div class="avatar" id="pAvatar">ก</div>
+        <div class="big" id="pName"></div>
+        <div class="muted" id="pDept"></div>
+        <div style="margin-top:12px"><span class="status" id="pStatus"></span></div>
+        <div class="muted" id="pSince" style="margin-top:8px"></div>
+      </div>
+      <div class="stack">
+        <button class="btn" id="actBtn" type="button"></button>
+        <button class="btn ghost" id="histBtn" type="button">ดูประวัติของฉัน 30 วัน</button>
+        <button class="btn plain" id="cancelBtn" type="button">ยกเลิก</button>
+      </div>
+    </section>
+
+    <!-- 3) ถ่ายรูป -->
+    <section id="s-camera" hidden>
+      <div class="card">
+        <h2 id="camTitle">ถ่ายรูปยืนยัน</h2>
+        <ul class="steps">
+          <li><b>1</b><span>ใช้ <u>กล้องหน้า</u> ให้เห็น <b style="all:unset;font-weight:700">ใบหน้าของคุณ</b></span></li>
+          <li><b>2</b><span>ถือ/ชิดให้เห็น <u>ป้ายจุดสแกน</u> ในภาพ</span></li>
+          <li><b>3</b><span>ให้เห็น <u>รหัสประจำวัน</u> ชัดเจน ไม่เบลอ ไม่สะท้อนแสง</span></li>
+        </ul>
+      </div>
+      <div class="banner warn" id="camMsg" hidden></div>
+      <div class="cam" id="camBox">
+        <video id="camVideo" playsinline muted autoplay hidden></video>
+        <img id="camShot" alt="รูปที่ถ่าย" hidden>
+        <div class="ph" id="camPh">กำลังเปิดกล้อง...</div>
+      </div>
+      <input type="file" id="camFile" accept="image/*" capture="user" hidden>
+      <div class="stack" style="margin-top:14px">
+        <button class="btn" id="shotBtn" type="button" hidden>ถ่ายรูป</button>
+        <button class="btn" id="openCamBtn" type="button" hidden>เปิดกล้องถ่ายรูป</button>
+        <button class="btn green" id="sendBtn" type="button" hidden>ส่งรูปและบันทึกเวลา</button>
+        <button class="btn ghost" id="retakeBtn" type="button" hidden>ถ่ายใหม่</button>
+        <button class="btn plain" id="camBack" type="button">ย้อนกลับ</button>
+      </div>
+    </section>
+
+    <!-- 4) บันทึกสำเร็จ -->
+    <section id="s-result" hidden>
+      <div class="card center">
+        <div class="check"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="big" id="rTitle"></div>
+        <div class="muted" id="rDate"></div>
+        <div class="timebig" id="rTime"></div>
+        <div style="margin-top:16px;text-align:left">
+          <div class="kv"><span>ชื่อ</span><span id="rName"></span></div>
+          <div class="kv"><span>แผนก</span><span id="rDept"></span></div>
+          <div class="kv"><span>จุดพัก</span><span id="rStation"></span></div>
+          <div class="kv" id="rDurRow" hidden><span>ระยะเวลาพัก</span><span id="rDur"></span></div>
+        </div>
+      </div>
+      <div class="banner warn" id="rNotice" hidden></div>
+      <div class="stack">
+        <button class="btn green" id="doneBtn" type="button">เสร็จสิ้น</button>
+        <button class="btn ghost" id="histBtn2" type="button">ดูประวัติของฉัน 30 วัน</button>
+      </div>
+    </section>
+
+    <!-- 5) ประวัติ 30 วัน -->
+    <section id="s-history" hidden>
+      <div class="card">
+        <h2>ประวัติการพักของฉัน</h2>
+        <div class="muted">ย้อนหลัง 30 วัน</div>
+        <div id="histList" style="margin-top:8px"></div>
+      </div>
+      <button class="btn ghost" id="histBack" type="button">ย้อนกลับ</button>
+    </section>
+
+    <footer><a id="toAdmin">สำหรับหัวหน้างาน / แอดมิน</a></footer>
+  </main>
+
+  <!-- ===================== หัวหน้างาน / แอดมิน ===================== -->
+  <main id="admin" hidden>
+    <div class="hero small">
+      <div class="row between">
+        <h1>หัวหน้างาน / แอดมิน</h1>
+        <span class="chip" id="whoChip" style="margin:0" hidden></span>
+      </div>
+    </div>
+
+    <section id="a-login">
+      <form class="card" id="aLoginForm" autocomplete="off" onsubmit="return false;">
+        <h2>เข้าสู่ระบบ</h2>
+        <label for="aId">รหัสพนักงาน</label>
+        <input id="aId" type="text" autocapitalize="characters" autocomplete="username" maxlength="30">
+        <label for="aPw">รหัสผ่าน</label>
+        <input id="aPw" type="password" autocomplete="current-password" maxlength="64">
+        <div class="banner bad" id="aErr" style="margin-top:14px" hidden></div>
+        <div style="margin-top:18px"><button class="btn" id="aLoginBtn" type="submit">เข้าสู่ระบบ</button></div>
+      </form>
+    </section>
+
+    <section id="a-main" hidden>
+      <nav class="tabs" id="tabs"></nav>
+      <div id="panel"></div>
+    </section>
+
+    <footer><a id="toStaff">กลับหน้าพนักงาน</a></footer>
+  </main>
+
+  <div class="busy" id="busy" hidden><div class="spin"></div><div id="busyMsg">กำลังดำเนินการ...</div></div>
+  <div class="modal" id="modal" hidden><div class="sheet" id="modalBody"></div></div>
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="config.js"></script>
+<script>window.__BOOT = {};</script>
+<script>
+/* ===== ตัวช่วยกลาง ===== */
+var BOOT = window.__BOOT || {};
+var App = { started: false, mode: 'staff' };
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/** รหัสประจำเครื่อง (สุ่มครั้งเดียว เก็บในเบราว์เซอร์) — ใช้ตรวจว่าใช้มือถือเครื่องเดิมหรือไม่ */
+function getDeviceId() {
+  try {
+    var k = 'bt_dev', v = localStorage.getItem(k);
+    if (v && /^[a-f0-9]{32}$/.test(v)) return v;
+    var a = new Uint8Array(16);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    v = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    localStorage.setItem(k, v);
+    return v;
+  } catch (e) { return ''; }
+}
+
+/** เรียกเซิร์ฟเวอร์ (ทุกคำสั่งผ่าน api() ตัวเดียว) */
+function api(name, args) {
+  if (window.API_URL) return apiFetch_(name, args);   // โหมดหน้าเว็บโฮสต์ที่ GitHub Pages
+  return new Promise(function (resolve, reject) {
+    google.script.run
+      .withSuccessHandler(function (r) {
+        if (r && r.ok === false) { var e = new Error(r.error || 'เกิดข้อผิดพลาด'); e.code = r.code || ''; reject(e); }
+        else resolve(r);
+      })
+      .withFailureHandler(function () {
+        reject(new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'));
+      })
+      .api(name, args || {});
+  });
+}
+
+/** โหมดโฮสต์ภายนอก: ส่ง POST แบบข้อความธรรมดา (ไม่มี preflight) ไปที่ Apps Script */
+var NETERR_ = 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่';
+function apiResult_(r) {
+  if (r && r.ok === false) { var e = new Error(r.error || 'เกิดข้อผิดพลาด'); e.code = r.code || ''; throw e; }
+  return r;
+}
+/** ทางสำรอง: ส่งแบบฟอร์มเข้า iframe ซ่อน แล้วรับผลทาง postMessage (ใช้เมื่อ fetch ถูกบล็อก เช่นบนมือถือบางเครื่อง) */
+function apiFrame_(name, args) {
+  return new Promise(function (resolve, reject) {
+    var id = 'c' + Date.now() + Math.random().toString(36).slice(2, 8), done = false;
+    var ifr = document.createElement('iframe'), form = document.createElement('form'), inp = document.createElement('input');
+    ifr.name = 'f' + id; ifr.style.display = 'none';
+    form.method = 'POST'; form.action = window.API_URL; form.target = ifr.name; form.style.display = 'none';
+    inp.type = 'hidden'; inp.name = 'payload'; inp.value = JSON.stringify({ name: name, args: args || {}, cb: id });
+    form.appendChild(inp);
+    var timer;
+    function end(fn, v) {
+      if (done) return; done = true; clearTimeout(timer);
+      window.removeEventListener('message', onmsg);
+      try { document.body.removeChild(ifr); document.body.removeChild(form); } catch (e) { }
+      fn(v);
+    }
+    function onmsg(ev) {
+      var d = ev.data;
+      if (!d || d.cb !== id || !/\.googleusercontent\.com$/.test(String(ev.origin).replace(/^https:\/\//, ''))) return;
+      end(resolve, d.result);
+    }
+    window.addEventListener('message', onmsg);
+    timer = setTimeout(function () { end(reject, new Error(NETERR_)); }, 90000);
+    document.body.appendChild(ifr); document.body.appendChild(form);
+    form.submit();
+  });
+}
+/** โหมดโฮสต์ภายนอก: ส่ง POST แบบข้อความธรรมดา (ไม่มี preflight) ถ้าล้มเหลวให้ใช้ทางสำรองแบบฟอร์ม */
+function apiFetch_(name, args) {
+  if (window.__useFrame) return apiFrame_(name, args).then(apiResult_);
+  return fetch(window.API_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify({ name: name, args: args || {} }) })
+    .then(function (res) { return res.json(); })
+    .then(function (r) { return { r: r }; }, function () {
+      window.__useFrame = true;
+      return apiFrame_(name, args).then(function (r) { return { r: r }; });
+    })
+    .then(function (w) { return apiResult_(w.r); });
+}
+
+var _toastT = null;
+function toast(msg, kind) {
+  var t = $('#toast');
+  t.textContent = msg; t.className = 'toast' + (kind ? ' ' + kind : ''); t.hidden = false;
+  clearTimeout(_toastT);
+  _toastT = setTimeout(function () { t.hidden = true; }, kind === 'err' ? 5000 : 3000);
+}
+
+function setBusy(on, msg) {
+  $('#busy').hidden = !on;
+  if (msg) $('#busyMsg').textContent = msg;
+}
+
+function openModal(html) {
+  $('#modalBody').innerHTML = html;
+  $('#modal').hidden = false;
+  return $('#modalBody');
+}
+function closeModal() { $('#modal').hidden = true; $('#modalBody').innerHTML = ''; }
+
+/* ===== วันที่/เวลา แบบไทย (พ.ศ.) — ใช้แสดงผลเท่านั้น เวลาจริงมาจากเซิร์ฟเวอร์ ===== */
+var TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+var TH_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+
+function thDate(ts) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ts || '');
+  return m ? (+m[3]) + ' ' + TH_MONTHS[+m[2] - 1] + ' ' + (+m[1] + 543) : '';
+}
+function thDateLong(ts) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ts || '');
+  if (!m) return '';
+  var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return 'วัน' + TH_DAYS[d.getUTCDay()] + 'ที่ ' + (+m[3]) + ' ' + TH_MONTHS[+m[2] - 1] + ' ' + (+m[1] + 543);
+}
+function hm(ts) { var m = /\s(\d{2}:\d{2})/.exec(ts || ''); return m ? m[1] + ' น.' : ''; }
+function hms(ts) { var m = /\s(\d{2}:\d{2}:\d{2})/.exec(ts || ''); return m ? m[1] + ' น.' : ''; }
+function thDT(ts) { return ts ? thDate(ts) + ' ' + hm(ts) : ''; }
+function dur(min) {
+  min = Number(min);
+  if (isNaN(min)) return '';
+  if (min < 60) return min + ' นาที';
+  return Math.floor(min / 60) + ' ชม. ' + (min % 60) + ' นาที';
+}
+
+var OCR_LABEL = { MATCH: 'รหัสตรงกัน', MISMATCH: 'รหัสไม่ตรง', UNREADABLE: 'อ่านรหัสไม่ได้', NO_CODE: 'ไม่มีรหัสประจำวัน', SKIPPED: 'ไม่ได้ตรวจรหัส (ปิด OCR)' };
+var STATUS_LABEL = { OPEN: 'กำลังพัก', CLOSED: 'กลับแล้ว', FORCE_CLOSED: 'ปิดโดยแอดมิน' };
+function reviewTag(r) {
+  var c = r === 'ปกติ' ? 'good' : (r === 'ผิดปกติ' ? 'bad' : 'wait');
+  return '<span class="tag ' + c + '">' + esc(r || '-') + '</span>';
+}
+
+function loadScript(src) {
+  return new Promise(function (res, rej) {
+    var s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = function () { rej(new Error('โหลดไลบรารีไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต)')); };
+    document.head.appendChild(s);
+  });
+}
+
+/* ===== สลับโหมด พนักงาน <-> แอดมิน ===== */
+function setMode(m) {
+  App.mode = m;
+  $('#staff').hidden = (m !== 'staff');
+  $('#admin').hidden = (m !== 'admin');
+  document.body.classList.toggle('wide', m === 'admin');
+  if (m !== 'staff' && window.Staff) Staff.stopCamera();
+  window.scrollTo(0, 0);
+}
+
+/** แสดงข้อความผิดพลาดบนหน้าจอ (กันหน้าขาวเงียบ ๆ) */
+function showFatal(msg) {
+  try {
+    var d = document.getElementById('fatalBox');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'fatalBox';
+      d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fde8e8;color:#c62828;border:1px solid #c62828;border-radius:10px;padding:10px;font:13px sans-serif;word-break:break-all';
+      document.body.appendChild(d);
+    }
+    d.textContent = 'เกิดข้อผิดพลาดของหน้าเว็บ: ' + msg + ' (ถ่ายภาพหน้าจอนี้ส่งให้ผู้พัฒนา)';
+  } catch (e) { }
+}
+window.addEventListener('error', function (ev) { showFatal((ev && ev.message) || 'unknown'); });
+
+App.start = function () {
+  if (App.started) return;
+  App.started = true;
+  $('#modal').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+  $('#toAdmin').addEventListener('click', function () { setMode('admin'); Admin.enter(); });
+  $('#toStaff').addEventListener('click', function () { Admin.stopTimers(); setMode('staff'); });
+  if (!BOOT.ready) $('#setupWarn').hidden = false;
+  try { Staff.init(); } catch (e) { console.error(e); showFatal('Staff.init: ' + e.message); }
+  try { Admin.init(); } catch (e) { console.error(e); showFatal('Admin.init: ' + e.message); }
+  if (BOOT.page === 'admin') { setMode('admin'); Admin.enter(); }
+};
+/*END_OF_FILE*/
+</script>
+
+<script>
+/* ===== หน้าพนักงาน ===== */
+var Staff = {
+  ticket: null, histTicket: null, profile: null, state: null, action: null,
+  shot: null, stream: null, busy: false, lastScreen: 's-profile'
+};
+
+Staff.show = function (id) {
+  ['s-login', 's-profile', 's-camera', 's-result', 's-history'].forEach(function (s) { $('#' + s).hidden = (s !== id); });
+  if (id !== 's-camera') Staff.stopCamera();
+  window.scrollTo(0, 0);
+};
+
+Staff.reset = function () {
+  Staff.ticket = null; Staff.histTicket = null; Staff.profile = null; Staff.shot = null; Staff.action = null;
+  $('#pin').value = ''; $('#empId').value = ''; $('#loginErr').hidden = true;
+  Staff.loadMem();
+  Staff.show('s-login');
+};
+
+Staff.init = function () {
+  var st = BOOT.station;
+  if (st) { var c = $('#stationChip'); c.textContent = 'จุดพัก: ' + st.name; c.hidden = false; }
+  else { $('#noStation').hidden = false; $('#loginBtn').disabled = true; }
+
+  var li = $$('#s-camera .steps li');
+  if (!BOOT.ocr) {   // ปิด OCR: ไม่ต้องให้เห็นรหัสประจำวัน
+    if (li[2]) li[2].hidden = true;
+    if (li[1]) li[1].lastElementChild.innerHTML = 'ถ่ายให้เห็น <u>' + (st && st.hint ? esc(st.hint) : 'ป้ายจุดพัก / บริเวณจุดพัก') + '</u> อยู่ในภาพด้วย';
+  }
+  Staff.loadMem();
+  $('#forgetBtn').addEventListener('click', function (e) { e.preventDefault(); Staff.clearMem(); toast('ลบรหัสที่จำไว้แล้ว', 'ok'); });
+  $('#loginForm').addEventListener('submit', Staff.onLogin);
+  $('#actBtn').addEventListener('click', Staff.onAct);
+  $('#cancelBtn').addEventListener('click', Staff.reset);
+  $('#histBtn').addEventListener('click', function () { Staff.openHistory('s-profile'); });
+  $('#histBtn2').addEventListener('click', function () { Staff.openHistory('s-result'); });
+  $('#histBack').addEventListener('click', function () { Staff.show(Staff.lastScreen); });
+  $('#doneBtn').addEventListener('click', Staff.reset);
+  $('#camBack').addEventListener('click', function () { Staff.show('s-profile'); });
+  $('#shotBtn').addEventListener('click', Staff.capture);
+  $('#openCamBtn').addEventListener('click', function () { $('#camFile').click(); });
+  $('#camFile').addEventListener('change', Staff.onFile);
+  $('#retakeBtn').addEventListener('click', Staff.retake);
+  $('#sendBtn').addEventListener('click', Staff.send);
+};
+
+/* ---- 1) ยืนยัน PIN ---- */
+Staff.onLogin = function (e) {
+  e.preventDefault();
+  var id = $('#empId').value.trim(), pin = $('#pin').value.trim(), err = $('#loginErr');
+  err.hidden = true;
+  if (!id) { err.textContent = 'กรุณากรอกรหัสพนักงาน'; err.hidden = false; return; }
+  if (!/^\d{4,6}$/.test(pin)) { err.textContent = 'PIN ต้องเป็นตัวเลข 4–6 หลัก'; err.hidden = false; return; }
+  setBusy(true, 'กำลังตรวจสอบ PIN...');
+  api('verifyPin', { empId: id, pin: pin, station: BOOT.station ? BOOT.station.id : '', device: getDeviceId() }).then(function (r) {
+    setBusy(false);
+    Staff.saveMem(id, pin);
+    $('#pin').value = '';
+    Staff.ticket = r.ticket; Staff.profile = r.profile; Staff.state = r.state;
+    Staff.showProfile(r);
+  }).catch(function (ex) {
+    setBusy(false);
+    Staff.failMem(ex);
+    $('#pin').value = '';
+    err.textContent = ex.message; err.hidden = false;
+  });
+};
+
+/* ---- 2) แสดงชื่อ แผนก และปุ่มตามสถานะ ---- */
+Staff.showProfile = function (r) {
+  var p = r.profile, onBreak = (r.state === 'BREAK');
+  $('#pAvatar').textContent = (p.name || '?').charAt(0);
+  $('#pName').textContent = p.name;
+  $('#pDept').textContent = 'แผนก ' + (p.department || '-') + ' · รหัส ' + p.empId;
+  var s = $('#pStatus');
+  s.textContent = onBreak ? 'กำลังพัก' : 'กำลังทำงาน';
+  s.className = 'status ' + (onBreak ? 'brk' : 'work');
+  $('#pSince').textContent = onBreak ? 'ออกพักตั้งแต่ ' + thDT(r.since) : '';
+  var b = $('#actBtn');
+  b.textContent = onBreak ? 'กลับเข้าทำงาน' : 'ออกพัก';
+  b.className = 'btn ' + (onBreak ? 'green' : '');
+  Staff.show('s-profile');
+};
+
+Staff.onAct = function () {
+  Staff.action = (Staff.state === 'BREAK') ? 'in' : 'out';
+  $('#camTitle').textContent = 'ถ่ายรูปยืนยัน — ' + (Staff.action === 'in' ? 'กลับเข้าทำงาน' : 'ออกพัก');
+  $('#camMsg').hidden = true;
+  Staff.show('s-camera');
+  Staff.startCamera();
+};
+
+/* ---- 3) กล้อง: พยายามเปิดกล้องหน้าสด ถ้าไม่ได้ใช้ input capture (บังคับเปิดกล้อง) ---- */
+Staff.setCamUi = function (mode) {
+  // mode: live | fallback | preview | loading
+  $('#camVideo').hidden = (mode !== 'live');
+  $('#camShot').hidden = (mode !== 'preview');
+  $('#camPh').hidden = (mode === 'live' || mode === 'preview');
+  $('#shotBtn').hidden = (mode !== 'live');
+  $('#openCamBtn').hidden = (mode !== 'fallback');
+  $('#sendBtn').hidden = (mode !== 'preview');
+  $('#retakeBtn').hidden = (mode !== 'preview');
+  if (mode === 'fallback') $('#camPh').innerHTML = 'แตะปุ่ม "เปิดกล้องถ่ายรูป" ด้านล่าง<br>เพื่อถ่ายรูปด้วยกล้องหน้า';
+  if (mode === 'loading') $('#camPh').textContent = 'กำลังเปิดกล้อง...';
+};
+
+Staff.startCamera = function () {
+  Staff.stopCamera();
+  Staff.shot = null;
+  Staff.setCamUi('loading');
+  var md = navigator.mediaDevices;
+  if (!md || !md.getUserMedia) { Staff.setCamUi('fallback'); return; }
+  md.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false })
+    .then(function (stream) {
+      Staff.stream = stream;
+      var v = $('#camVideo');
+      v.srcObject = stream; v.muted = true; v.setAttribute('playsinline', '');
+      return v.play();
+    })
+    .then(function () { Staff.setCamUi('live'); })
+    .catch(function () { Staff.stopCamera(); Staff.setCamUi('fallback'); });
+};
+
+Staff.stopCamera = function () {
+  if (Staff.stream) { Staff.stream.getTracks().forEach(function (t) { t.stop(); }); Staff.stream = null; }
+  var v = $('#camVideo'); if (v) v.srcObject = null;
+};
+
+/** ย่อรูปไม่เกิน 1280px แล้วแปลงเป็น JPEG — ภาพไม่กลับซ้ายขวา เพื่อให้ OCR อ่านตัวอักษรได้ */
+Staff.drawToJpeg = function (source, w, h) {
+  var max = 1280, k = Math.min(1, max / Math.max(w, h));
+  var c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.85);
+};
+
+Staff.capture = function () {
+  var v = $('#camVideo');
+  if (!v.videoWidth) { toast('กล้องยังไม่พร้อม กรุณารอสักครู่', 'err'); return; }
+  Staff.shot = Staff.drawToJpeg(v, v.videoWidth, v.videoHeight);
+  Staff.src = 'live'; Staff.exif = '';
+  Staff.stopCamera();
+  $('#camShot').src = Staff.shot;
+  Staff.setCamUi('preview');
+};
+
+/** อ่านวันเวลาถ่ายจาก EXIF ของ JPEG (DateTimeOriginal) คืน Date หรือ null */
+Staff.exifDate = function (buf) {
+  try {
+    var v = new DataView(buf);
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    var p = 2;
+    while (p + 4 < v.byteLength) {
+      var mk = v.getUint16(p), len = v.getUint16(p + 2);
+      if (mk === 0xFFE1 && v.getUint32(p + 4) === 0x45786966) {
+        var t = p + 10, le = v.getUint16(t) === 0x4949;
+        var g16 = function (o) { return v.getUint16(t + o, le); }, g32 = function (o) { return v.getUint32(t + o, le); };
+        var ascii = function (o, n) { var s = ''; for (var k = 0; k < n; k++) s += String.fromCharCode(v.getUint8(t + o + k)); return s; };
+        var found = null;
+        var scan = function (ifd) {
+          var n = g16(ifd);
+          for (var k = 0; k < n; k++) {
+            var e = ifd + 2 + k * 12, tag = g16(e);
+            if (tag === 0x8769) scan(g32(e + 8));
+            else if (tag === 0x9003 || (tag === 0x0132 && !found)) found = ascii(g32(e + 8), 19);
+          }
+        };
+        scan(g32(4));
+        var m = found && /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(found);
+        return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : null;
+      }
+      p += 2 + len;
+    }
+  } catch (e) {}
+  return null;
+};
+
+Staff.onFile = function () {
+  var f = this.files && this.files[0];
+  this.value = '';
+  if (!f) return;
+  var BAD = 'ถ่ายรูปไม่สำเร็จ กรุณาถ่ายใหม่อีกครั้ง';
+  // กันเลือกรูปเก่าจากคลังภาพ (เช็กฝั่งเครื่อง ไม่ใช่การรับประกันเด็ดขาด — ฝั่งเซิร์ฟเวอร์จะติดธงให้ตรวจเพิ่ม)
+  if (f.lastModified && Math.abs(Date.now() - f.lastModified) > 3 * 60000) { toast(BAD, 'err'); return; }
+  var rd = new FileReader();
+  rd.onload = function () {
+    var ex = Staff.exifDate(rd.result);
+    if (ex && Math.abs(Date.now() - ex.getTime()) > 3 * 60000) { toast(BAD, 'err'); return; }
+    Staff.exif = ex ? 'ok' : 'none';
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      Staff.shot = Staff.drawToJpeg(img, img.naturalWidth, img.naturalHeight);
+      Staff.src = 'file';
+      URL.revokeObjectURL(url);
+      $('#camShot').src = Staff.shot;
+      Staff.setCamUi('preview');
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); toast('เปิดรูปไม่ได้ กรุณาถ่ายใหม่', 'err'); };
+    img.src = url;
+  };
+  rd.onerror = function () { toast('เปิดรูปไม่ได้ กรุณาถ่ายใหม่', 'err'); };
+  rd.readAsArrayBuffer(f.slice(0, 262144));
+};
+
+Staff.retake = function () { $('#camMsg').hidden = true; Staff.startCamera(); };
+/*END_OF_FILE*/
+</script>
+
+<script>
+/* ---- 4) ส่งรูป -> OCR -> บันทึกเวลา (เวลาจากเซิร์ฟเวอร์) ---- */
+Staff.send = function () {
+  if (Staff.busy || !Staff.shot) return;
+  Staff.busy = true;
+  $('#sendBtn').disabled = true;
+  setBusy(true, 'กำลังตรวจสอบรูปและบันทึกเวลา...\nอาจใช้เวลา 5–15 วินาที');
+  api('submitPunch', { ticket: Staff.ticket, action: Staff.action, photo: Staff.shot, src: Staff.src || 'file', exif: Staff.exif || '' }).then(function (r) {
+    Staff.busy = false; $('#sendBtn').disabled = false; setBusy(false);
+    if (r.retake) {
+      var m = $('#camMsg'); m.textContent = r.message; m.hidden = false;
+      Staff.startCamera();
+      return;
+    }
+    Staff.showResult(r);
+  }).catch(function (ex) {
+    Staff.busy = false; $('#sendBtn').disabled = false; setBusy(false);
+    if (ex.code === 'TICKET' || ex.code === 'STATE') {
+      Staff.reset();
+      $('#loginErr').textContent = ex.message; $('#loginErr').hidden = false;
+      return;
+    }
+    toast(ex.message, 'err');   // ข้อผิดพลาดเครือข่าย: ยังกดส่งซ้ำได้ ระบบไม่บันทึกซ้ำ
+  });
+};
+
+Staff.showResult = function (r) {
+  Staff.shot = null; Staff.ticket = null; Staff.histTicket = r.historyTicket;
+  var isIn = r.action === 'in';
+  $('#rTitle').textContent = isIn ? 'บันทึกเวลากลับเข้าทำงานสำเร็จ' : 'บันทึกเวลาออกพักสำเร็จ';
+  $('#rDate').textContent = thDateLong(r.time);
+  $('#rTime').textContent = hms(r.time);
+  $('#rName').textContent = r.name;
+  $('#rDept').textContent = r.department || '-';
+  $('#rStation').textContent = r.station;
+  $('#rDurRow').hidden = !isIn;
+  if (isIn) $('#rDur').textContent = dur(r.durationMin);
+  var n = $('#rNotice');
+  if (r.review === 'ผิดปกติ') { n.textContent = 'บันทึกเวลาแล้ว แต่รหัสในรูปไม่ตรงกับรหัสประจำวัน ระบบส่งให้หัวหน้า/แอดมินตรวจสอบ'; n.hidden = false; }
+  else if (r.review === 'รอตรวจสอบ') { n.textContent = 'บันทึกเวลาแล้ว รายการนี้ถูกส่งให้หัวหน้างาน/แอดมินตรวจสอบเพิ่มเติม'; n.hidden = false; }
+  else n.hidden = true;
+  Staff.show('s-result');
+};
+
+/* ---- 5) ประวัติ 30 วัน ---- */
+Staff.openHistory = function (from) {
+  var t = (from === 's-result') ? Staff.histTicket : Staff.ticket;
+  Staff.lastScreen = from;
+  setBusy(true, 'กำลังโหลดประวัติ...');
+  api('myHistory', { ticket: t }).then(function (r) {
+    setBusy(false);
+    var box = $('#histList');
+    if (!r.items.length) box.innerHTML = '<div class="muted" style="padding:14px 0">ยังไม่มีประวัติใน 30 วันที่ผ่านมา</div>';
+    else box.innerHTML = r.items.map(function (x) {
+      var right, cls = '';
+      if (x.status === 'OPEN') { right = '<span class="tag wait">กำลังพัก</span>'; }
+      else if (x.status === 'FORCE_CLOSED') { right = '<span class="tag gray">ปิดโดยแอดมิน</span>'; }
+      else { right = '<b>' + esc(dur(x.min)) + '</b>'; }
+      return '<div class="hist"><div><b>' + esc(thDate(x.date)) + '</b><div class="muted">ออก ' + esc(hm(x.out)) +
+        (x.in ? ' · กลับ ' + esc(hm(x.in)) : '') + '</div><div class="muted">' + esc(x.station) + '</div></div><div>' + right + '</div></div>';
+    }).join('');
+    Staff.show('s-history');
+  }).catch(function (ex) {
+    setBusy(false);
+    if (ex.code === 'TICKET') { Staff.reset(); $('#loginErr').textContent = ex.message; $('#loginErr').hidden = false; }
+    else toast(ex.message, 'err');
+  });
+};
+
+/* ---- จำรหัสพนักงาน/PIN ในเครื่องนี้ (ตามที่แอดมินเลือก) ---- */
+Staff.MEM = 'bt_mem';
+Staff.readMem = function () {
+  try { var v = JSON.parse(localStorage.getItem(Staff.MEM) || 'null'); return v && v.id ? v : null; } catch (e) { return null; }
+};
+Staff.loadMem = function () {
+  var m = Staff.readMem();
+  if (m) { $('#empId').value = m.id; $('#pin').value = m.pin || ''; }
+  $('#forgetRow').hidden = !m;
+};
+Staff.saveMem = function (id, pin) {
+  try {
+    if ($('#remember').checked) localStorage.setItem(Staff.MEM, JSON.stringify({ id: id, pin: pin }));
+    else localStorage.removeItem(Staff.MEM);
+  } catch (e) { }
+};
+Staff.clearMem = function () {
+  try { localStorage.removeItem(Staff.MEM); } catch (e) { }
+  $('#empId').value = ''; $('#pin').value = ''; $('#forgetRow').hidden = true;
+};
+/** PIN ผิด/ถูกเปลี่ยน -> ลบ PIN ที่จำไว้ทันที (กันกดซ้ำจนบัญชีถูกล็อก) เก็บรหัสพนักงานไว้ */
+Staff.failMem = function (ex) {
+  if (/^เชื่อมต่อเซิร์ฟเวอร์/.test(ex && ex.message || '')) return;
+  var m = Staff.readMem();
+  if (!m) return;
+  try { localStorage.setItem(Staff.MEM, JSON.stringify({ id: m.id, pin: '' })); } catch (e) { }
+};
+/*END_OF_FILE*/
+</script>
+
+<script>
+/* ===== หน้าหัวหน้างาน / แอดมิน ===== */
+var Admin = { user: null, token: null, tab: null, timer: null, today: '' };
+
+function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function ssSet(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+
+Admin.stopTimers = function () { if (Admin.timer) { clearInterval(Admin.timer); Admin.timer = null; } };
+
+/** เรียก API พร้อม token; ถ้า token หมดอายุให้กลับหน้าเข้าสู่ระบบ */
+Admin.call = function (name, args) {
+  var a = args || {}; a.token = Admin.token;
+  return api(name, a).catch(function (ex) {
+    if (ex.code === 'AUTH') { Admin.logout(true, ex.message); }
+    throw ex;
+  });
+};
+Admin.fail = function (ex) { if (ex.code !== 'AUTH') toast(ex.message, 'err'); };
+
+Admin.init = function () {
+  $('#aLoginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('#aErr'); err.hidden = true;
+    setBusy(true, 'กำลังเข้าสู่ระบบ...');
+    api('login', { empId: $('#aId').value.trim(), password: $('#aPw').value }).then(function (r) {
+      setBusy(false);
+      $('#aPw').value = '';
+      Admin.token = r.token; Admin.user = r.user; Admin.today = r.now.substring(0, 10);
+      ssSet('bt_token', r.token);
+      Admin.showMain();
+    }).catch(function (ex) {
+      setBusy(false); $('#aPw').value = '';
+      err.textContent = ex.message; err.hidden = false;
+    });
+  });
+};
+
+Admin.enter = function () {
+  var t = ssGet('bt_token');
+  if (t && !Admin.user) {
+    Admin.token = t;
+    setBusy(true, 'กำลังตรวจสอบสิทธิ์...');
+    api('whoami', { token: t }).then(function (r) {
+      setBusy(false); Admin.user = r.user; Admin.today = r.now.substring(0, 10); Admin.showMain();
+    }).catch(function () { setBusy(false); Admin.token = null; ssSet('bt_token', null); Admin.showLogin(); });
+  } else if (Admin.user) { Admin.showMain(); }
+  else Admin.showLogin();
+};
+
+Admin.showLogin = function () {
+  $('#a-login').hidden = false; $('#a-main').hidden = true; $('#whoChip').hidden = true;
+};
+
+Admin.logout = function (silent, msg) {
+  Admin.stopTimers();
+  if (Admin.token) api('logout', { token: Admin.token }).catch(function () { });
+  Admin.token = null; Admin.user = null; ssSet('bt_token', null);
+  Admin.showLogin();
+  if (msg) { var e = $('#aErr'); e.textContent = msg; e.hidden = false; }
+};
+
+var TABS_SUP = [['onbreak', 'กำลังพัก'], ['search', 'ประวัติ'], ['me', 'บัญชี']];
+var TABS_ADMIN = [['onbreak', 'กำลังพัก'], ['search', 'ตรวจสอบ/ประวัติ'], ['emp', 'พนักงาน'], ['device', 'อุปกรณ์'], ['sup', 'หัวหน้างาน'],
+  ['code', 'รหัสประจำวัน'], ['station', 'จุดพัก/QR'], ['report', 'รายงาน'], ['log', 'ประวัติแอดมิน'], ['me', 'บัญชี']];
+
+Admin.showMain = function () {
+  $('#a-login').hidden = true; $('#a-main').hidden = false;
+  var chip = $('#whoChip');
+  chip.textContent = Admin.user.name + ' · ' + (Admin.user.role === 'admin' ? 'แอดมิน' : 'หัวหน้างาน');
+  chip.hidden = false;
+  var tabs = Admin.user.role === 'admin' ? TABS_ADMIN : TABS_SUP;
+  $('#tabs').innerHTML = tabs.map(function (t) { return '<button class="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+  $$('#tabs .tab').forEach(function (b) { b.addEventListener('click', function () { Admin.open(b.getAttribute('data-t')); }); });
+  Admin.open(tabs[0][0]);
+};
+
+Admin.open = function (t) {
+  Admin.stopTimers();
+  Admin.tab = t;
+  $$('#tabs .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+  var fn = Admin['tab_' + t];
+  if (fn) fn();
+};
+
+/* ===================== กำลังพัก (อัปเดตทุก 1 นาที) ===================== */
+Admin.tab_onbreak = function () {
+  $('#panel').innerHTML =
+    '<div class="row between"><h2>กำลังพัก <span class="pill" id="obCount">0</span></h2><button class="btn small ghost" id="obRef">รีเฟรช</button></div>' +
+    '<div class="muted" id="obInfo" style="margin:4px 0 12px"></div><div id="obList"></div>';
+  var load = function () {
+    Admin.call('getOnBreak').then(function (r) {
+      if (Admin.tab !== 'onbreak') return;
+      $('#obCount').textContent = r.items.length;
+      $('#obInfo').textContent = 'อัปเดตอัตโนมัติทุก 1 นาที · ล่าสุด ' + hms(r.now);
+      $('#obList').innerHTML = r.items.length ? r.items.map(function (x) {
+        return '<div class="item"><div class="row between"><b>' + esc(x.name) + '</b><span class="tag">' + esc(x.empId) + '</span></div>' +
+          '<div class="muted">แผนก ' + esc(x.dept || '-') + ' · ' + esc(x.station) + '</div>' +
+          '<div style="margin-top:6px">ออกพักเวลา <b>' + esc(hm(x.outTime)) + '</b> <span class="muted">(' + esc(thDate(x.outTime)) + ')</span> · ผ่านมา <b>' + esc(dur(x.minutes)) + '</b></div>' +
+          (x.review && x.review !== 'ปกติ' ? '<div>' + reviewTag(x.review) + '</div>' : '') + '</div>';
+      }).join('') : '<div class="card center muted">ขณะนี้ไม่มีผู้ที่กำลังพัก</div>';
+    }).catch(Admin.fail);
+  };
+  $('#obRef').addEventListener('click', load);
+  load();
+  Admin.timer = setInterval(load, 60000);
+};
+
+/* ===================== ค้นหา / ประวัติ / ตรวจสอบรูป ===================== */
+Admin.tab_search = function () {
+  var d7 = new Date(Date.parse(Admin.today + 'T00:00:00Z') - 6 * 86400000).toISOString().substring(0, 10);
+  var isAdmin = Admin.user.role === 'admin';
+  $('#panel').innerHTML =
+    '<div class="card"><h2>' + (isAdmin ? 'ตรวจสอบรูป / ประวัติ' : 'ค้นหาประวัติ') + '</h2>' +
+    '<label>ชื่อ หรือ รหัสพนักงาน</label><input id="sQ" type="text" placeholder="พิมพ์บางส่วนได้">' +
+    '<div class="grid2"><div><label>ตั้งแต่วันที่</label><input id="sFrom" type="date" value="' + d7 + '"></div>' +
+    '<div><label>ถึงวันที่</label><input id="sTo" type="date" value="' + Admin.today + '"></div></div>' +
+    '<div class="grid2"><div><label>แผนก</label><select id="sDept"><option value="">ทุกแผนก</option></select></div>' +
+    '<div><label>ผลตรวจรูป</label><select id="sRev"><option value="">ทั้งหมด</option><option>รอตรวจสอบ</option><option>ผิดปกติ</option><option>ปกติ</option></select></div></div>' +
+    '<div style="margin-top:16px"><button class="btn" id="sGo">ค้นหา</button></div></div>' +
+    '<div id="sInfo" class="muted" style="margin:6px 2px"></div><div id="sList"></div>';
+  Admin.call('getDepartments').then(function (r) {
+    $('#sDept').innerHTML = '<option value="">ทุกแผนก</option>' + r.items.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+  }).catch(Admin.fail);
+  $('#sGo').addEventListener('click', Admin.doSearch);
+  Admin.doSearch();
+};
+
+Admin.doSearch = function () {
+  setBusy(true, 'กำลังค้นหา...');
+  Admin.call('searchRecords', { q: $('#sQ').value, from: $('#sFrom').value, to: $('#sTo').value, department: $('#sDept').value, review: $('#sRev').value })
+    .then(function (r) {
+      setBusy(false);
+      $('#sInfo').textContent = 'พบ ' + r.items.length + ' รายการ' + (r.truncated ? ' (แสดง 300 รายการล่าสุด กรุณาจำกัดช่วงวันที่ให้แคบลง)' : '');
+      $('#sList').innerHTML = r.items.map(Admin.recCard).join('') || '<div class="card center muted">ไม่พบข้อมูล</div>';
+      $$('#sList .item').forEach(function (el) { el.addEventListener('click', function () { Admin.openRecord(el.getAttribute('data-id')); }); });
+    }).catch(function (ex) { setBusy(false); Admin.fail(ex); });
+};
+
+Admin.recCard = function (r) {
+  var st = r.status === 'OPEN' ? '<span class="tag wait">กำลังพัก</span>' : (r.status === 'FORCE_CLOSED' ? '<span class="tag gray">ปิดโดยแอดมิน</span>' : '');
+  return '<div class="item click" data-id="' + esc(r.id) + '"><div class="row between"><b>' + esc(r.name) + '</b><span class="tag">' + esc(r.empId) + '</span></div>' +
+    '<div class="muted">แผนก ' + esc(r.dept || '-') + ' · ' + esc(thDate(r.date)) + '</div>' +
+    '<div style="margin-top:4px">ออก <b>' + esc(hm(r.outTime)) + '</b>' + (r.inTime ? ' → กลับ <b>' + esc(hm(r.inTime)) + '</b> (' + esc(dur(r.durationMin)) + ')' : '') + '</div>' +
+    '<div>ออก: ' + reviewTag(r.outReview) + (r.inTime ? ' กลับ: ' + reviewTag(r.inReview) : '') + st +
+    (/^อัตโนมัติ/.test(r.outNote) || /^อัตโนมัติ/.test(r.inNote) ? '<span class="tag bad">ธงอุปกรณ์</span>' : '') + '</div></div>';
+};
+/*END_OF_FILE*/
+</script>
+
+<script>
+Admin.openRecord = function (id) {
+  setBusy(true, 'กำลังโหลด...');
+  Admin.call('getRecord', { recordId: id }).then(function (res) {
+    setBusy(false);
+    var r = res.item, isAdmin = Admin.user.role === 'admin';
+    var body = openModal(
+      '<div class="row between"><h2>' + esc(r.name) + '</h2><button class="btn small ghost" id="mClose">ปิด</button></div>' +
+      '<div class="muted">รหัส ' + esc(r.empId) + ' · แผนก ' + esc(r.dept || '-') + '</div>' +
+      '<div style="margin:10px 0">' +
+      '<div class="kv"><span>ออกพัก</span><span>' + esc(thDT(r.outTime)) + '</span></div>' +
+      '<div class="kv"><span>จุดพัก (ออก)</span><span>' + esc(r.outStation) + '</span></div>' +
+      '<div class="kv"><span>กลับเข้าทำงาน</span><span>' + (r.inTime ? esc(thDT(r.inTime)) : '-') + '</span></div>' +
+      (r.inTime ? '<div class="kv"><span>จุดพัก (กลับ)</span><span>' + esc(r.inStation) + '</span></div><div class="kv"><span>ระยะเวลา</span><span>' + esc(dur(r.durationMin)) + '</span></div>' : '') +
+      '<div class="kv"><span>สถานะรายการ</span><span>' + esc(STATUS_LABEL[r.status] || r.status) + '</span></div>' +
+      (r.closeNote ? '<div class="kv"><span>หมายเหตุการปิดรายการ</span><span>' + esc(r.closeNote) + ' (' + esc(r.closedBy) + ' ' + esc(thDT(r.closedAt)) + ')</span></div>' : '') +
+      '</div>' +
+      '<div class="photos"><figure><img id="imgOut" alt="รูปตอนออก"><figcaption>รูปตอนออกพัก</figcaption></figure>' +
+      (r.inTime ? '<figure><img id="imgIn" alt="รูปตอนกลับ"><figcaption>รูปตอนกลับเข้าทำงาน</figcaption></figure>' : '') + '</div>' +
+      Admin.reviewBox(r, 'out', isAdmin) + (r.inTime ? Admin.reviewBox(r, 'in', isAdmin) : '') +
+      (isAdmin && r.status === 'OPEN' ? '<div style="margin-top:14px"><button class="btn danger" id="mForce">ปิดรายการ (พนักงานลืมกดกลับ)</button></div>' : '')
+    );
+    $('#mClose').addEventListener('click', closeModal);
+    Admin.loadPhoto(r.id, 'out', '#imgOut');
+    if (r.inTime) Admin.loadPhoto(r.id, 'in', '#imgIn');
+    $$('.rvSave', body).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var w = b.getAttribute('data-w');
+        Admin.call('reviewRecord', { recordId: r.id, which: w, review: $('#rv_' + w).value, note: $('#rn_' + w).value }).then(function () {
+          toast('บันทึกผลการตรวจสอบแล้ว', 'ok'); closeModal(); if (Admin.tab === 'search') Admin.doSearch();
+        }).catch(Admin.fail);
+      });
+    });
+    var f = $('#mForce');
+    if (f) f.addEventListener('click', function () { Admin.forceDialog(r); });
+  }).catch(function (ex) { setBusy(false); Admin.fail(ex); });
+};
+
+Admin.reviewBox = function (r, w, isAdmin) {
+  var rev = w === 'out' ? r.outReview : r.inReview, note = w === 'out' ? r.outNote : r.inNote;
+  var ocr = w === 'out' ? r.outOcr : r.inOcr, txt = w === 'out' ? r.outText : r.inText;
+  var title = w === 'out' ? 'ตอนออกพัก' : 'ตอนกลับเข้าทำงาน';
+  var h = '<div class="card" style="margin-top:12px"><h3>ผลตรวจรูป' + title + '</h3>' +
+    '<div>' + reviewTag(rev) + ' <span class="tag gray">OCR: ' + esc(OCR_LABEL[ocr] || ocr || '-') + '</span></div>' +
+    (txt ? '<div class="muted" style="margin-top:6px">ข้อความที่ OCR อ่านได้: ' + esc(txt) + '</div>' : '');
+  if (isAdmin) {
+    h += '<label>เปลี่ยนสถานะ</label><select id="rv_' + w + '">' +
+      ['ปกติ', 'รอตรวจสอบ', 'ผิดปกติ'].map(function (x) { return '<option' + (x === rev ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
+      '<label>หมายเหตุ</label><textarea id="rn_' + w + '" maxlength="200">' + esc(note) + '</textarea>' +
+      '<div style="margin-top:12px"><button class="btn green rvSave" data-w="' + w + '">บันทึกผลการตรวจสอบ</button></div>';
+  } else if (note) h += '<div style="margin-top:6px">หมายเหตุ: ' + esc(note) + '</div>';
+  return h + '</div>';
+};
+
+Admin.loadPhoto = function (id, which, sel) {
+  Admin.call('getRecordPhoto', { recordId: id, which: which }).then(function (r) {
+    var img = $(sel); if (!img) return;
+    if (r.missing) { img.alt = 'ไม่พบรูป (อาจถูกลบตามนโยบายเก็บ 90 วัน)'; img.style.padding = '20px'; }
+    else img.src = r.dataUrl;
+  }).catch(function () { });
+};
+
+Admin.forceDialog = function (r) {
+  var b = openModal('<h2>ปิดรายการที่ลืมกดกลับ</h2><div class="muted">' + esc(r.name) + ' · ออกพัก ' + esc(thDT(r.outTime)) + '<br>ระบบจะไม่แก้ไขเวลาเดิม เพียงเปลี่ยนสถานะเป็น "ปิดโดยแอดมิน"</div>' +
+    '<label>หมายเหตุ (จำเป็น)</label><textarea id="fcNote" maxlength="200" placeholder="เช่น พนักงานลืมกดกลับ ยืนยันกับหัวหน้างานแล้ว"></textarea>' +
+    '<div class="stack" style="margin-top:14px"><button class="btn danger" id="fcOk">ยืนยันปิดรายการ</button><button class="btn plain" id="fcNo">ยกเลิก</button></div>');
+  $('#fcNo').addEventListener('click', closeModal);
+  $('#fcOk').addEventListener('click', function () {
+    Admin.call('forceClose', { recordId: r.id, note: $('#fcNote').value }).then(function () {
+      toast('ปิดรายการแล้ว', 'ok'); closeModal(); if (Admin.tab === 'search') Admin.doSearch();
+    }).catch(Admin.fail);
+  });
+};
+
+/* ===================== พนักงาน (แอดมิน) ===================== */
+Admin.empList = [];
+Admin.tab_emp = function () {
+  $('#panel').innerHTML =
+    '<div class="row between"><h2>พนักงาน <span class="pill" id="eCount">0</span></h2></div>' +
+    '<div class="grid2" style="margin:10px 0"><button class="btn small" id="eAdd" style="width:100%">+ เพิ่มพนักงาน</button><button class="btn small ghost" id="eImp" style="width:100%">นำเข้าจาก Excel</button></div>' +
+    '<input id="eQ" type="text" placeholder="ค้นหาชื่อ / รหัส / แผนก" style="margin-bottom:12px"><div id="eList"></div>';
+  $('#eAdd').addEventListener('click', function () { Admin.empForm(null); });
+  $('#eImp').addEventListener('click', Admin.importDialog);
+  $('#eQ').addEventListener('input', Admin.renderEmp);
+  Admin.loadEmp();
+};
+Admin.loadEmp = function () {
+  Admin.call('listEmployees').then(function (r) { Admin.empList = r.items; Admin.renderEmp(); }).catch(Admin.fail);
+};
+Admin.renderEmp = function () {
+  var q = ($('#eQ').value || '').toLowerCase();
+  var l = Admin.empList.filter(function (e) { return !q || (e.name + ' ' + e.empId + ' ' + e.department).toLowerCase().indexOf(q) >= 0; });
+  $('#eCount').textContent = Admin.empList.length;
+  $('#eList').innerHTML = l.map(function (e) {
+    return '<div class="item click" data-id="' + esc(e.empId) + '"><div class="row between"><b>' + esc(e.name) + '</b><span class="tag">' + esc(e.empId) + '</span></div>' +
+      '<div class="muted">แผนก ' + esc(e.department || '-') + '</div><div>' +
+      (e.active ? '<span class="tag good">ใช้งาน</span>' : '<span class="tag gray">ปิดใช้งาน</span>') +
+      (e.hasPin ? '' : '<span class="tag bad">ยังไม่มี PIN</span>') + (e.locked ? '<span class="tag wait">ถูกล็อก</span>' : '') + '</div></div>';
+  }).join('') || '<div class="card center muted">ไม่พบพนักงาน</div>';
+  $$('#eList .item').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var id = el.getAttribute('data-id');
+      Admin.empForm(Admin.empList.filter(function (x) { return x.empId === id; })[0]);
+    });
+  });
+};
+
+Admin.showPinOnce = function (title, rows) {
+  var b = openModal('<h2>' + esc(title) + '</h2><div class="banner warn">ระบบเก็บ PIN แบบเข้ารหัส ดูย้อนหลังไม่ได้ กรุณาจดหรือคัดลอกตอนนี้</div>' +
+    '<table class="t"><tr><th>รหัส</th><th>ชื่อ</th><th>PIN</th></tr>' + rows.map(function (r) { return '<tr><td>' + esc(r.empId) + '</td><td>' + esc(r.name) + '</td><td><b>' + esc(r.pin) + '</b></td></tr>'; }).join('') + '</table>' +
+    '<div class="stack" style="margin-top:14px"><button class="btn ghost" id="pnCopy">คัดลอกเป็นข้อความ</button><button class="btn" id="pnOk">ปิด</button></div>');
+  $('#pnOk').addEventListener('click', closeModal);
+  $('#pnCopy').addEventListener('click', function () {
+    var txt = rows.map(function (r) { return r.empId + '\t' + r.name + '\t' + r.pin; }).join('\n');
+    Admin.copy(txt);
+  });
+};
+
+Admin.copy = function (txt) {
+  var done = function () { toast('คัดลอกแล้ว', 'ok'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { Admin.copyFallback(txt, done); });
+  else Admin.copyFallback(txt, done);
+};
+Admin.copyFallback = function (txt, done) {
+  var t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+  try { document.execCommand('copy'); done(); } catch (e) { toast('คัดลอกไม่ได้ กรุณาจดด้วยตนเอง', 'err'); }
+  document.body.removeChild(t);
+};
+/*END_OF_FILE*/
+</script>
+
+<script>
+Admin.empForm = function (e) {
+  var isNew = !e;
+  openModal('<h2>' + (isNew ? 'เพิ่มพนักงาน' : 'แก้ไขพนักงาน') + '</h2>' +
+    '<label>รหัสพนักงาน</label><input id="fId" type="text" maxlength="30" autocapitalize="characters" value="' + esc(e ? e.empId : '') + '"' + (isNew ? '' : ' disabled') + '>' +
+    '<label>ชื่อ-นามสกุล</label><input id="fName" type="text" maxlength="80" value="' + esc(e ? e.name : '') + '">' +
+    '<label>แผนก</label><input id="fDept" type="text" maxlength="60" value="' + esc(e ? e.department : '') + '">' +
+    '<label>' + (isNew ? 'PIN 4–6 หลัก (เว้นว่าง = ระบบสุ่มให้)' : 'ตั้ง PIN ใหม่ (เว้นว่าง = ไม่เปลี่ยน)') + '</label><input id="fPin" type="text" inputmode="numeric" maxlength="6" autocomplete="off">' +
+    '<label class="chk"><input id="fActive" type="checkbox"' + (!e || e.active ? ' checked' : '') + '> เปิดใช้งานบัญชี</label>' +
+    '<div class="stack" style="margin-top:10px"><button class="btn" id="fSave">บันทึก</button>' +
+    (isNew ? '' : '<button class="btn ghost" id="fReset">รีเซ็ต PIN (สุ่มใหม่)</button><button class="btn danger" id="fDel">ลบพนักงาน</button>') +
+    '<button class="btn plain" id="fCancel">ยกเลิก</button></div>');
+  $('#fCancel').addEventListener('click', closeModal);
+  $('#fSave').addEventListener('click', function () {
+    var sid = $('#fId').value.trim().toUpperCase(), sname = $('#fName').value;
+    Admin.call('saveEmployee', { mode: isNew ? 'new' : 'edit', empId: sid, name: sname, department: $('#fDept').value, pin: $('#fPin').value, active: $('#fActive').checked })
+      .then(function (r) {
+        closeModal(); Admin.loadEmp();
+        if (r.generatedPin) Admin.showPinOnce('PIN ของพนักงานใหม่', [{ empId: sid, name: sname, pin: r.generatedPin }]);
+        else toast('บันทึกแล้ว', 'ok');
+      }).catch(Admin.fail);
+  });
+  if (!isNew) {
+    $('#fReset').addEventListener('click', function () {
+      if (!confirm('รีเซ็ต PIN ของ ' + e.name + ' ?  (PIN เดิมจะใช้ไม่ได้)')) return;
+      Admin.call('resetPin', { empId: e.empId }).then(function (r) {
+        closeModal(); Admin.loadEmp(); Admin.showPinOnce('PIN ใหม่', [{ empId: e.empId, name: e.name, pin: r.generatedPin }]);
+      }).catch(Admin.fail);
+    });
+    $('#fDel').addEventListener('click', function () {
+      if (!confirm('ลบพนักงาน ' + e.name + ' ?\n(ประวัติการพักเดิมจะยังอยู่)')) return;
+      Admin.call('deleteEmployee', { empId: e.empId }).then(function () { closeModal(); toast('ลบแล้ว', 'ok'); Admin.loadEmp(); }).catch(Admin.fail);
+    });
+  }
+};
+
+/* ---- นำเข้าจาก Excel (อ่านไฟล์ในเบราว์เซอร์ด้วย SheetJS แล้วส่งข้อมูลให้เซิร์ฟเวอร์) ---- */
+var XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+Admin.importRows = null;
+
+Admin.importDialog = function () {
+  Admin.importRows = null;
+  openModal('<h2>นำเข้ารายชื่อพนักงานจาก Excel</h2>' +
+    '<div class="banner info">คอลัมน์: <b>รหัสพนักงาน | ชื่อ-นามสกุล | แผนก | PIN</b> (PIN ไม่บังคับ)<br>• รหัสเดิม = อัปเดตชื่อ/แผนก ไม่ลบประวัติ ไม่ลบคนที่ไม่อยู่ในไฟล์<br>• รหัสใหม่ไม่มี PIN = ระบบสุ่ม PIN 6 หลักให้<br>• ตั้งคอลัมน์รหัสพนักงานเป็น "ข้อความ" เพื่อรักษาเลข 0 นำหน้า</div>' +
+    '<button class="btn small ghost" id="iTpl" style="margin-bottom:10px">ดาวน์โหลดไฟล์แม่แบบ</button>' +
+    '<label>เลือกไฟล์ .xlsx / .xls / .csv</label><input id="iFile" type="file" accept=".xlsx,.xls,.csv" style="height:auto;padding:12px">' +
+    '<div id="iInfo" class="muted" style="margin:10px 0"></div>' +
+    '<label class="chk"><input id="iReset" type="checkbox"> ใช้ PIN ในไฟล์รีเซ็ต PIN ของพนักงานเดิมด้วย</label>' +
+    '<div class="stack"><button class="btn" id="iGo" disabled>นำเข้า</button><button class="btn plain" id="iNo">ปิด</button></div>');
+  $('#iNo').addEventListener('click', closeModal);
+  $('#iTpl').addEventListener('click', function () {
+    loadScript(XLSX_URL).then(function () {
+      var ws = XLSX.utils.aoa_to_sheet([['รหัสพนักงาน', 'ชื่อ-นามสกุล', 'แผนก', 'PIN'], ['10001', 'สมชาย ใจดี', 'รับสินค้า', ''], ['10002', 'สมหญิง รักงาน', 'แพ็คสินค้า', '482913']]);
+      var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'พนักงาน');
+      XLSX.writeFile(wb, 'แม่แบบนำเข้าพนักงาน.xlsx');
+    }).catch(function (ex) { toast(ex.message, 'err'); });
+  });
+  $('#iFile').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    $('#iInfo').textContent = 'กำลังอ่านไฟล์...';
+    loadScript(XLSX_URL).then(function () {
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var wb = XLSX.read(new Uint8Array(rd.result), { type: 'array', cellText: true, cellDates: false });
+          var ws = wb.Sheets[wb.SheetNames[0]];
+          var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+          var hdr = (aoa[0] || []).map(function (x) { return String(x).trim().toLowerCase(); });
+          var idx = function (names) { for (var i = 0; i < hdr.length; i++) if (names.indexOf(hdr[i]) >= 0) return i; return -1; };
+          var iId = idx(['รหัสพนักงาน', 'รหัส', 'emp_id', 'empid', 'id']), iName = idx(['ชื่อ-นามสกุล', 'ชื่อ', 'name']),
+            iDept = idx(['แผนก', 'department', 'dept']), iPin = idx(['pin', 'พิน']);
+          if (iId < 0 || iName < 0) throw new Error('ไม่พบหัวคอลัมน์ "รหัสพนักงาน" และ "ชื่อ-นามสกุล" ในแถวแรก');
+          var rows = [];
+          for (var r = 1; r < aoa.length; r++) {
+            var row = aoa[r]; if (!row || !String(row[iId] || '').trim()) continue;
+            rows.push({ emp_id: String(row[iId]).trim(), name: String(row[iName] || '').trim(), department: iDept >= 0 ? String(row[iDept] || '').trim() : '', pin: iPin >= 0 ? String(row[iPin] || '').trim() : '' });
+          }
+          Admin.importRows = rows;
+          $('#iInfo').textContent = 'พบ ' + rows.length + ' แถวที่นำเข้าได้';
+          $('#iGo').disabled = !rows.length;
+        } catch (ex) { $('#iInfo').textContent = ex.message; $('#iGo').disabled = true; }
+      };
+      rd.readAsArrayBuffer(f);
+    }).catch(function (ex) { $('#iInfo').textContent = ex.message; });
+  });
+  $('#iGo').addEventListener('click', function () {
+    if (!Admin.importRows) return;
+    setBusy(true, 'กำลังนำเข้า... (อาจใช้เวลาสักครู่)');
+    Admin.call('importEmployees', { rows: Admin.importRows, resetPin: $('#iReset').checked }).then(function (r) {
+      setBusy(false);
+      var h = '<h2>ผลการนำเข้า</h2><div class="banner ok">เพิ่มใหม่ ' + r.added + ' คน · อัปเดต ' + r.updated + ' คน' + (r.errors.length ? ' · ข้ามเพราะข้อมูลผิด ' + r.errors.length + ' แถว' : '') + '</div>';
+      if (r.errors.length) h += '<div class="banner bad">' + r.errors.slice(0, 20).map(function (x) { return 'แถว ' + x.line + ': ' + esc(x.msg); }).join('<br>') + '</div>';
+      if (r.newPins.length) h += '<div class="banner warn">PIN ของพนักงานใหม่ (ดูย้อนหลังไม่ได้ กรุณาคัดลอกเก็บ)</div><table class="t"><tr><th>รหัส</th><th>ชื่อ</th><th>PIN</th></tr>' +
+        r.newPins.map(function (p) { return '<tr><td>' + esc(p.empId) + '</td><td>' + esc(p.name) + '</td><td><b>' + esc(p.pin) + '</b></td></tr>'; }).join('') + '</table>' +
+        '<button class="btn ghost" id="rCopy" style="margin-top:12px">คัดลอกรายการ PIN</button>';
+      h += '<div style="margin-top:12px"><button class="btn" id="rOk">ปิด</button></div>';
+      openModal(h);
+      $('#rOk').addEventListener('click', closeModal);
+      if (r.newPins.length) $('#rCopy').addEventListener('click', function () { Admin.copy(r.newPins.map(function (p) { return p.empId + '\t' + p.name + '\t' + p.pin; }).join('\n')); });
+      Admin.loadEmp();
+    }).catch(function (ex) { setBusy(false); Admin.fail(ex); });
+  });
+};
+/*END_OF_FILE*/
+</script>
+
+<script>
+/* ===================== อุปกรณ์ของพนักงาน (ตรวจจับการใช้ PIN แทนกัน) ===================== */
+Admin.devAll = false;
+Admin.tab_device = function () {
+  $('#panel').innerHTML = '<h2>อุปกรณ์ของพนักงาน</h2>' +
+    '<div class="banner info">ระบบจำมือถือของพนักงานแต่ละคน เครื่องแรกที่ใช้จะเชื่อถืออัตโนมัติ เครื่องใหม่ หรือเครื่องที่หลายคนใช้ร่วมกัน จะถูก <b>ติดธง</b> ให้ตรวจ (ยังบันทึกเวลาได้ตามปกติ แต่รายการนั้นขึ้นสถานะ "รอตรวจสอบ")<br>' +
+    'ถ้าพนักงานเปลี่ยนมือถือจริง หรือเป็นเครื่องของครอบครัวที่ใช้ร่วมกัน ให้กด <b>อนุมัติ</b></div>' +
+    '<label class="chk"><input id="dAll" type="checkbox"> แสดงทุกเครื่อง (ไม่เฉพาะที่ต้องตรวจ)</label><div id="dList"></div>';
+  $('#dAll').checked = Admin.devAll;
+  $('#dAll').addEventListener('change', function () { Admin.devAll = this.checked; Admin.loadDev(); });
+  Admin.loadDev();
+};
+Admin.loadDev = function () {
+  Admin.call('listDevices').then(function (r) {
+    var l = r.items.filter(function (x) { return Admin.devAll || x.needsReview; });
+    $('#dList').innerHTML = l.map(function (x) {
+      var st = x.status === 'APPROVED' ? '<span class="tag good">อนุมัติแล้ว</span>' : (x.status === 'AUTO' ? '<span class="tag">เครื่องแรก (อัตโนมัติ)</span>' : '<span class="tag wait">เครื่องใหม่ รออนุมัติ</span>');
+      return '<div class="item"><div class="row between"><b>' + esc(x.name) + '</b><span class="tag">' + esc(x.empId) + '</span></div>' +
+        '<div class="muted">เครื่องรหัส …' + esc(x.short) + ' · ใช้ ' + x.count + ' ครั้ง</div>' +
+        '<div class="muted">ครั้งแรก ' + esc(thDT(x.firstSeen)) + ' · ล่าสุด ' + esc(thDT(x.lastSeen)) + '</div><div>' + st +
+        (x.sharedWith.length ? '<span class="tag bad">เครื่องนี้ใช้ร่วมกับรหัส ' + esc(x.sharedWith.join(', ')) + '</span>' : '') + '</div>' +
+        '<div class="row" style="margin-top:8px">' +
+        (x.status !== 'APPROVED' ? '<button class="btn small dApp" data-d="' + esc(x.deviceId) + '" data-e="' + esc(x.empId) + '">อนุมัติ</button>' : '') +
+        '<button class="btn small ghost dDel" data-d="' + esc(x.deviceId) + '" data-e="' + esc(x.empId) + '">ลบเครื่องนี้</button></div></div>';
+    }).join('') || '<div class="card center muted">ไม่มีอุปกรณ์ที่ต้องตรวจ</div>';
+    $$('#dList .dApp').forEach(function (b) {
+      b.addEventListener('click', function () {
+        Admin.call('approveDevice', { deviceId: b.getAttribute('data-d'), empId: b.getAttribute('data-e') }).then(function () { toast('อนุมัติแล้ว', 'ok'); Admin.loadDev(); }).catch(Admin.fail);
+      });
+    });
+    $$('#dList .dDel').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!confirm('ลบเครื่องนี้ออกจากรายการ? (ครั้งต่อไปที่ใช้ ระบบจะนับเป็นเครื่องใหม่)')) return;
+        Admin.call('removeDevice', { deviceId: b.getAttribute('data-d'), empId: b.getAttribute('data-e') }).then(function () { toast('ลบแล้ว', 'ok'); Admin.loadDev(); }).catch(Admin.fail);
+      });
+    });
+  }).catch(Admin.fail);
+};
+
+/* ===================== บัญชีหัวหน้างาน ===================== */
+Admin.supList = [];
+Admin.tab_sup = function () {
+  $('#panel').innerHTML = '<div class="row between"><h2>บัญชีหัวหน้างาน</h2><button class="btn small" id="uAdd">+ เพิ่ม</button></div><div class="muted" style="margin:4px 0 12px">หัวหน้างานดูข้อมูลและรูปได้ แต่แก้ไขหรือดาวน์โหลดรายงานไม่ได้</div><div id="uList"></div>';
+  $('#uAdd').addEventListener('click', function () { Admin.supForm(null); });
+  Admin.loadSup();
+};
+Admin.loadSup = function () {
+  Admin.call('listAccounts').then(function (r) {
+    Admin.supList = r.items;
+    $('#uList').innerHTML = r.items.map(function (e) {
+      return '<div class="item click" data-id="' + esc(e.empId) + '"><div class="row between"><b>' + esc(e.name) + '</b><span class="tag">' + esc(e.empId) + '</span></div><div>' +
+        (e.active ? '<span class="tag good">ใช้งาน</span>' : '<span class="tag gray">ปิดใช้งาน</span>') + (e.locked ? '<span class="tag wait">ถูกล็อก</span>' : '') + '</div></div>';
+    }).join('') || '<div class="card center muted">ยังไม่มีบัญชีหัวหน้างาน</div>';
+    $$('#uList .item').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var id = el.getAttribute('data-id');
+        Admin.supForm(Admin.supList.filter(function (x) { return x.empId === id; })[0]);
+      });
+    });
+  }).catch(Admin.fail);
+};
+Admin.supForm = function (e) {
+  var isNew = !e;
+  openModal('<h2>' + (isNew ? 'เพิ่มหัวหน้างาน' : 'แก้ไขหัวหน้างาน') + '</h2>' +
+    '<label>รหัสพนักงาน</label><input id="uId" type="text" maxlength="30" autocapitalize="characters" value="' + esc(e ? e.empId : '') + '"' + (isNew ? '' : ' disabled') + '>' +
+    '<label>ชื่อ-นามสกุล</label><input id="uName" type="text" maxlength="80" value="' + esc(e ? e.name : '') + '">' +
+    '<label>' + (isNew ? 'รหัสผ่าน (อย่างน้อย 8 ตัว)' : 'ตั้งรหัสผ่านใหม่ (เว้นว่าง = ไม่เปลี่ยน)') + '</label><input id="uPw" type="text" maxlength="64" autocomplete="off">' +
+    '<label class="chk"><input id="uActive" type="checkbox"' + (!e || e.active ? ' checked' : '') + '> เปิดใช้งานบัญชี</label>' +
+    '<div class="stack" style="margin-top:10px"><button class="btn" id="uSave">บันทึก</button>' + (isNew ? '' : '<button class="btn danger" id="uDel">ลบบัญชี</button>') + '<button class="btn plain" id="uNo">ยกเลิก</button></div>');
+  $('#uNo').addEventListener('click', closeModal);
+  $('#uSave').addEventListener('click', function () {
+    Admin.call('saveAccount', { mode: isNew ? 'new' : 'edit', empId: $('#uId').value, name: $('#uName').value, password: $('#uPw').value, active: $('#uActive').checked })
+      .then(function () { closeModal(); toast('บันทึกแล้ว', 'ok'); Admin.loadSup(); }).catch(Admin.fail);
+  });
+  if (!isNew) $('#uDel').addEventListener('click', function () {
+    if (!confirm('ลบบัญชี ' + e.name + ' ?')) return;
+    Admin.call('deleteAccount', { empId: e.empId }).then(function () { closeModal(); toast('ลบแล้ว', 'ok'); Admin.loadSup(); }).catch(Admin.fail);
+  });
+};
+
+/* ===================== รหัสประจำวัน ===================== */
+Admin.tab_code = function () {
+  $('#panel').innerHTML = '<div class="card"><h2>รหัสประจำวันที่ใช้อยู่</h2><div class="codebig" id="cNow">-</div><div class="muted center" id="cSince"></div></div>' +
+    '<div class="card"><h2>ตั้งรหัสใหม่</h2><div class="muted">พนักงานต้องถ่ายรูปให้เห็นรหัสนี้ ควรใช้ 5–6 ตัว มีทั้งตัวอักษรและตัวเลข (A–Z, 0–9) และเขียนตัวใหญ่ชัดเจนบนป้าย</div>' +
+    '<label>รหัส</label><input id="cCode" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700">' +
+    '<label>เริ่มใช้งาน</label><select id="cMode"><option value="now">ทันที</option><option value="at">กำหนดวันและเวลา</option></select>' +
+    '<div id="cAtBox" hidden><label>วันและเวลาเริ่มใช้ (เวลาไทย)</label><input id="cAt" type="datetime-local"></div>' +
+    '<div style="margin-top:16px"><button class="btn" id="cSave">บันทึกรหัส</button></div></div>' +
+    '<h3 style="margin:16px 2px 8px">รายการรหัส</h3><div id="cList"></div>';
+  $('#cMode').addEventListener('change', function () { $('#cAtBox').hidden = this.value !== 'at'; });
+  $('#cSave').addEventListener('click', function () {
+    var at = $('#cMode').value === 'at' ? $('#cAt').value : 'now';
+    if (!at) { toast('กรุณาเลือกวันและเวลา', 'err'); return; }
+    Admin.call('setDailyCode', { code: $('#cCode').value, startAt: at }).then(function () {
+      toast('บันทึกรหัสแล้ว', 'ok'); $('#cCode').value = ''; Admin.loadCodes();
+    }).catch(Admin.fail);
+  });
+  Admin.loadCodes();
+};
+Admin.loadCodes = function () {
+  Admin.call('getCodes').then(function (r) {
+    $('#cNow').textContent = r.active ? r.active.code : 'ยังไม่ได้ตั้ง';
+    $('#cSince').textContent = r.active ? 'เริ่มใช้ ' + thDT(r.active.startAt) : 'ยังไม่มีรหัส ระบบจะบันทึกเวลาเป็น "รอตรวจสอบ"';
+    $('#cList').innerHTML = r.items.map(function (c) {
+      return '<div class="item"><div class="row between"><b style="letter-spacing:.1em">' + esc(c.code) + '</b><span>' +
+        (c.active ? '<span class="tag good">ใช้อยู่</span>' : (c.future ? '<span class="tag wait">ตั้งล่วงหน้า</span>' : '<span class="tag gray">หมดแล้ว</span>')) + '</span></div>' +
+        '<div class="muted">เริ่ม ' + esc(thDT(c.startAt)) + ' · โดย ' + esc(c.by) + '</div>' +
+        (c.future ? '<div style="margin-top:8px"><button class="btn small ghost cDel" data-id="' + esc(c.id) + '">ยกเลิกรหัสนี้</button></div>' : '') + '</div>';
+    }).join('') || '<div class="card center muted">ยังไม่มีรหัส</div>';
+    $$('#cList .cDel').forEach(function (b) {
+      b.addEventListener('click', function () {
+        Admin.call('deleteCode', { id: b.getAttribute('data-id') }).then(function () { toast('ยกเลิกแล้ว', 'ok'); Admin.loadCodes(); }).catch(Admin.fail);
+      });
+    });
+  }).catch(Admin.fail);
+};
+/*END_OF_FILE*/
+</script>
+
+<script>
+/* ===================== จุดพัก + QR ===================== */
+Admin.stnLinks = null;
+Admin.tab_station = function () {
+  $('#panel').innerHTML = '<div class="row between"><h2>จุดพัก / QR Code</h2><button class="btn small" id="tAdd">+ เพิ่ม</button></div>' +
+    '<div class="muted" style="margin:4px 0 12px">พิมพ์ QR Code ติดที่จุดพักแต่ละแห่ง พนักงานสแกนด้วยกล้องมือถือหรือเปิดลิงก์ผ่าน LINE</div><div id="tList"></div>';
+  $('#tAdd').addEventListener('click', function () { Admin.stnForm(null); });
+  Admin.loadStn();
+};
+Admin.loadStn = function () {
+  Admin.call('getStationLinks').then(function (r) {
+    if (window.API_URL) {   // หน้าเว็บอยู่ที่ GitHub Pages: ให้ QR/ลิงก์ชี้มาที่หน้าเว็บนี้
+      var site = location.href.split('#')[0].split('?')[0];
+      r.items.forEach(function (s) { s.url = site + '?s=' + encodeURIComponent(s.id) + '&openExternalBrowser=1'; });
+    }
+    Admin.stnLinks = r;
+    $('#tList').innerHTML = r.items.map(function (s) {
+      return '<div class="item"><div class="row between"><b>' + esc(s.name) + '</b><span class="tag">' + esc(s.id) + '</span></div>' + (s.hint ? '<div class="muted">ให้ถ่าย: ' + esc(s.hint) + '</div>' : '<div class="muted">ยังไม่ได้ระบุสิ่งที่ให้ถ่าย</div>') + '<div>' +
+        (s.active ? '<span class="tag good">ใช้งาน</span>' : '<span class="tag gray">ปิดใช้งาน</span>') + '</div>' +
+        '<div class="row" style="margin-top:8px"><button class="btn small tQr" data-id="' + esc(s.id) + '">แสดง QR / ลิงก์</button><button class="btn small ghost tEdit" data-id="' + esc(s.id) + '">แก้ไข</button></div></div>';
+    }).join('') || '<div class="card center muted">ยังไม่มีจุดพัก</div>';
+    $$('#tList .tQr').forEach(function (b) { b.addEventListener('click', function () { Admin.qrDialog(b.getAttribute('data-id')); }); });
+    $$('#tList .tEdit').forEach(function (b) {
+      b.addEventListener('click', function () { Admin.stnForm(Admin.stnLinks.items.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]); });
+    });
+  }).catch(Admin.fail);
+};
+Admin.stnForm = function (s) {
+  var isNew = !s;
+  openModal('<h2>' + (isNew ? 'เพิ่มจุดพัก' : 'แก้ไขจุดพัก') + '</h2>' +
+    '<label>รหัสจุดพัก (A-Z 0-9 _ -)</label><input id="gId" type="text" maxlength="20" autocapitalize="characters" value="' + esc(s ? s.id : '') + '"' + (isNew ? '' : ' disabled') + '>' +
+    '<label>ชื่อจุดพัก</label><input id="gName" type="text" maxlength="60" value="' + esc(s ? s.name : '') + '">' +
+    '<label>สิ่งที่พนักงานต้องถ่ายให้เห็นในรูป (เช่น ถังสีฟ้าข้างโต๊ะพัก)</label><input id="gHint" type="text" maxlength="80" value="' + esc(s ? s.hint : '') + '">' +
+    '<label class="chk"><input id="gActive" type="checkbox"' + (!s || s.active ? ' checked' : '') + '> เปิดใช้งาน</label>' +
+    '<div class="stack"><button class="btn" id="gSave">บันทึก</button>' + (isNew ? '' : '<button class="btn danger" id="gDel">ลบจุดพัก</button>') + '<button class="btn plain" id="gNo">ยกเลิก</button></div>');
+  $('#gNo').addEventListener('click', closeModal);
+  $('#gSave').addEventListener('click', function () {
+    Admin.call('saveStation', { mode: isNew ? 'new' : 'edit', id: $('#gId').value, name: $('#gName').value, hint: $('#gHint').value, active: $('#gActive').checked })
+      .then(function () { closeModal(); toast('บันทึกแล้ว', 'ok'); Admin.loadStn(); }).catch(Admin.fail);
+  });
+  if (!isNew) $('#gDel').addEventListener('click', function () {
+    if (!confirm('ลบจุดพัก ' + s.name + ' ? (QR เดิมจะใช้ไม่ได้)')) return;
+    Admin.call('deleteStation', { id: s.id }).then(function () { closeModal(); toast('ลบแล้ว', 'ok'); Admin.loadStn(); }).catch(Admin.fail);
+  });
+};
+Admin.qrDialog = function (id) {
+  var s = Admin.stnLinks.items.filter(function (x) { return x.id === id; })[0];
+  if (!s) return;
+  openModal('<h2>' + esc(s.name) + '</h2><div class="muted">รหัสจุดพัก ' + esc(s.id) + '</div><div class="qrbox"><div id="qrCanvas"></div></div>' +
+    '<div class="urlbox" id="qrUrl">' + esc(s.url) + '</div>' +
+    '<div class="stack" style="margin-top:12px"><button class="btn ghost" id="qCopy">คัดลอกลิงก์ (ส่งทาง LINE)</button><button class="btn ghost" id="qPrint">พิมพ์</button><button class="btn" id="qOk">ปิด</button></div>');
+  $('#qOk').addEventListener('click', closeModal);
+  $('#qCopy').addEventListener('click', function () { Admin.copy(s.url); });
+  $('#qPrint').addEventListener('click', function () { window.print(); });
+  loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(function () {
+    new QRCode($('#qrCanvas'), { text: s.url, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+  }).catch(function () { $('#qrCanvas').textContent = 'โหลดตัวสร้าง QR ไม่สำเร็จ ใช้ลิงก์ด้านล่างไปสร้าง QR ได้'; });
+};
+
+/* ===================== รายงาน Excel / PDF ===================== */
+Admin.tab_report = function () {
+  var d1 = Admin.today.substring(0, 8) + '01';
+  $('#panel').innerHTML = '<div class="card"><h2>ส่งออกรายงาน</h2><div class="muted">เลือกช่วงวันที่และแผนก แล้วเลือกรูปแบบไฟล์</div>' +
+    '<div class="grid2"><div><label>ตั้งแต่วันที่</label><input id="rFrom" type="date" value="' + d1 + '"></div><div><label>ถึงวันที่</label><input id="rTo" type="date" value="' + Admin.today + '"></div></div>' +
+    '<label>แผนก</label><select id="rDept"><option value="">ทุกแผนก</option></select>' +
+    '<div class="grid2" style="margin-top:16px"><button class="btn green" id="rXlsx">ส่งออก Excel</button><button class="btn" id="rPdf">ส่งออก PDF</button></div>' +
+    '<div id="rOut" style="margin-top:14px"></div></div>';
+  Admin.call('getDepartments').then(function (r) {
+    $('#rDept').innerHTML = '<option value="">ทุกแผนก</option>' + r.items.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+  }).catch(Admin.fail);
+  var go = function (fmt) {
+    $('#rOut').innerHTML = '';
+    setBusy(true, 'กำลังสร้างรายงาน...\nข้อมูลมากอาจใช้เวลาครึ่งนาที');
+    Admin.call('exportReport', { from: $('#rFrom').value, to: $('#rTo').value, department: $('#rDept').value, format: fmt }).then(function (r) {
+      setBusy(false);
+      var bin = atob(r.b64), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([arr], { type: r.mime }));
+      $('#rOut').innerHTML = '<div class="banner ok">สร้างรายงานแล้ว ' + r.rows + ' แถว</div><a class="btn" href="' + url + '" download="' + esc(r.filename) + '" target="_blank">ดาวน์โหลด ' + esc(r.filename) + '</a>' +
+        '<div class="muted" style="margin-top:8px">ถ้ากดแล้วไม่ดาวน์โหลด ให้เปิดหน้านี้ด้วย Chrome/Safari โดยตรง (ไม่ใช่ในแอป LINE)</div>';
+    }).catch(function (ex) { setBusy(false); Admin.fail(ex); });
+  };
+  $('#rXlsx').addEventListener('click', function () { go('xlsx'); });
+  $('#rPdf').addEventListener('click', function () { go('pdf'); });
+};
+
+/* ===================== ประวัติการดำเนินการของแอดมิน ===================== */
+Admin.tab_log = function () {
+  $('#panel').innerHTML = '<h2>ประวัติการดำเนินการของแอดมิน</h2><div class="muted" style="margin:4px 0 12px">แสดง 300 รายการล่าสุด (ข้อมูลทั้งหมดอยู่ในชีต AdminLog)</div><div id="lList"></div>';
+  Admin.call('listLogs').then(function (r) {
+    $('#lList').innerHTML = r.items.map(function (x) {
+      return '<div class="item"><div class="row between"><b>' + esc(x.action) + '</b><span class="muted">' + esc(thDT(x.time)) + '</span></div><div class="muted">' + esc(x.actor) +
+        (x.target ? ' · ' + esc(x.target) : '') + '</div>' + (x.detail ? '<div>' + esc(x.detail) + '</div>' : '') + '</div>';
+    }).join('') || '<div class="card center muted">ยังไม่มีประวัติ</div>';
+  }).catch(Admin.fail);
+};
+
+/* ===================== บัญชีของฉัน ===================== */
+Admin.tab_me = function () {
+  $('#panel').innerHTML = '<div class="card"><h2>' + esc(Admin.user.name) + '</h2><div class="muted">รหัส ' + esc(Admin.user.id) + ' · ' + (Admin.user.role === 'admin' ? 'แอดมิน' : 'หัวหน้างาน') + '</div></div>' +
+    '<div class="card"><h3>เปลี่ยนรหัสผ่าน</h3><label>รหัสผ่านเดิม</label><input id="mOld" type="password" autocomplete="current-password">' +
+    '<label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input id="mNew" type="password" autocomplete="new-password">' +
+    '<div style="margin-top:14px"><button class="btn" id="mSave">เปลี่ยนรหัสผ่าน</button></div></div>' +
+    '<button class="btn ghost" id="mOut">ออกจากระบบ</button>';
+  $('#mSave').addEventListener('click', function () {
+    Admin.call('changePassword', { oldPassword: $('#mOld').value, newPassword: $('#mNew').value }).then(function () {
+      toast('เปลี่ยนรหัสผ่านแล้ว', 'ok'); $('#mOld').value = ''; $('#mNew').value = '';
+    }).catch(Admin.fail);
+  });
+  $('#mOut').addEventListener('click', function () { Admin.logout(); });
+};
+/*END_OF_FILE*/
+</script>
+
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), neterr = null;
+  if (q.get('page') === 'admin') BOOT.page = 'admin';
+  BOOT.ready = true;
+  function go() { App.start(); if (neterr) toast(neterr, 'err'); }
+  function begin(p) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); }
+  if (!/^https:\/\/script\.google\.com\//.test(window.API_URL || '')) {
+    neterr = 'ยังไม่ได้ตั้งค่าลิงก์เซิร์ฟเวอร์ในไฟล์ config.js';
+    begin(); return;
+  }
+  api('boot', { s: q.get('s') || '' }).then(function (r) {
+    BOOT.appName = r.appName; BOOT.ready = r.ready; BOOT.ocr = r.ocr; BOOT.station = r.station;
+  }).catch(function (e) { neterr = e.message; }).then(begin);
+})();
+</script>
+</body>
+</html>
